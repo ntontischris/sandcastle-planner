@@ -19,7 +19,7 @@ Turn every `Blocked by` edge in an issue set into a directed dependency. Group i
 
 ## 2. Parallelism ⇒ distinct branches (hard rule)
 
-**[ADR 0007]** A worktree lock is acquired when `WorktreeManager` hands out a worktree for a named branch. If a second concurrent call targets the same named branch, it fails fast with a clear error — there is no wait or retry. Two concurrent `run()` or `interactive()` calls on the same branch will collide.
+**[ADR 0007]** A worktree lock is acquired when `WorktreeManager` hands out a worktree for a named branch. If a second concurrent call targets the same named branch, it fails fast with a clear error — there is no wait or retry. Two concurrent `run()` or `interactive()` calls on the same branch will collide. *This constraint applies to the `named branch` strategy; the `merge-to-head` strategy uses fresh timestamped branches per run, making collisions impossible there.*
 
 **[ADR 0018]** `RunResult.fork()` provides session-level isolation only. It does **not** isolate the source branch or sandbox. Concurrent `Promise.all([r.fork(a), r.fork(b)])` fan-out is only git-safe when the caller gives each fork a **distinct branch** via `branchStrategy`. On `head` and `merge-to-head` strategies, concurrent forks share a working directory or race to merge into `HEAD`, making them unsafe for parallelism.
 
@@ -35,7 +35,7 @@ Before assigning review passes to a slice, assess its risk tier. Signals that ra
 - **Money / payments** — billing paths, webhook handlers, payment state transitions.
 - **Data migrations** — schema alterations, backfills, irreversible transforms on live data.
 - **Irreversible operations** — deletes, cascades, external side effects that cannot be undone.
-- **Broad blast radius** — a symbol or module called from many unrelated flows (check `gitnexus_impact` or equivalent static analysis if available).
+- **Broad blast radius** — a symbol or module called from many unrelated flows (check your project's static-analysis or call-graph tool if available).
 
 Each risk signal independently elevates the review requirement. A slice with two or more signals warrants both a specialist review pass and a human gate before merge. A slice with none can proceed with a single generalist review pass (or none for purely mechanical changes like dependency bumps).
 
@@ -97,7 +97,7 @@ Never pick a default. Map the work shape to a choice, reasoning from capabilitie
 - Agents are mixable within one orchestration: use one provider for implement, a different one for review.
 - Cheaper / lower-effort agents (`effort: "low"`) suit mechanical tasks (formatting, dependency updates, boilerplate).
 - Higher-effort agents suit complex reasoning (security review, migration planning, architecture decisions).
-- `opencode` is not resumable (SQLite-backed sessions, not filesystem JSONL) — do not place it in a wave where a later step needs to resume its session.
+- `opencode` is not resumable (SQLite-backed sessions, not filesystem JSONL) `[ADR 0016]` — do not place it in a wave where a later step needs to resume its session.
 
 ---
 
@@ -140,7 +140,7 @@ Sandcastle is a thin, deterministic primitive. The following concerns are **abse
 | **Review gates** | After each review `run()`, inspect the reviewer's output or structured result and decide whether to proceed to merge, request fixes, or halt and page a human. |
 | **Branch merges / PR creation** | Push branches to the remote and open PRs via `gh pr create` (in a hook or post-run step). Sandcastle commits to branches locally; it does not push or open PRs. |
 | **Type-check / build gating** | Run `tsc --noEmit` or `pnpm build` inside a sandbox hook; surface the exit code and gate the next wave on it. |
-| **Budget** | Inspect `IterationUsage` (token counts) after each `run()` and enforce any cost ceiling the user has set. The library provides the data; the enforcement is yours. |
+| **Budget** | Inspect token usage (see `capabilities.md`) after each `run()` and enforce any cost ceiling the user has set. The library provides the data; the enforcement is yours. |
 | **Concurrency pool** | Use `p-limit` or equivalent if wave fan-out must be rate-limited (API quotas, resource constraints). The library has no scheduler. |
 
 A recommendation to the user is not complete until it explicitly lists which of these their orchestration program must implement. Omitting any of them is a gap in the design.
