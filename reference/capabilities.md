@@ -17,7 +17,7 @@ Sandcastle exposes four top-level primitives. The key mapping is: **AFK (unatten
 | `createSandbox()` | `(CreateSandboxOptions) => Promise<Sandbox>` | Creates one long-lived container bound to an explicit branch. The returned `Sandbox` handle exposes its own `run()` and `interactive()` so multiple agent invocations share the same container and branch — useful for implement→review pipelines where installed packages should persist between steps. |
 | `createWorktree()` | `(CreateWorktreeOptions) => Promise<Worktree>` | Creates a git worktree as a first-class object independent of any sandbox. Enables interactive→AFK handoff: start an `interactive()` call in the worktree, then hand the same worktree to a sandboxed `run()` when the human is done. Only `branch` and `merge-to-head` strategies are accepted (`head` is a compile-time error — `head` means no worktree). |
 
-All four primitives support `await using` for automatic cleanup via `[Symbol.asyncDispose]`.
+Only `createSandbox()` and `createWorktree()` return handles (`Sandbox` / `Worktree`) that implement `[Symbol.asyncDispose]` and therefore support `await using` for automatic cleanup. `run()` and `interactive()` return plain promises (`RunResult` / `InteractiveResult`) and do not support `await using`.
 
 ---
 
@@ -157,9 +157,9 @@ A file living on the host at `~/.claude/...` (global skills, MCP config, keybind
 
 ### Capture
 
-`claudeCode`, `codex`, and `pi` capture agent session JSONL files to the host by default (`captureSessions: true`). Each `IterationResult` exposes `sessionId?`, `sessionFilePath?`, and `usage?` (token snapshot). The library handles cwd rewriting when transferring sessions between sandbox and host `[ADR 0009]`.
+`claudeCode`, `codex`, and `pi` capture agent session JSONL files to the host by default (`captureSessions: true`). Each `IterationResult` exposes `sessionId?`, `sessionFilePath?`, and `usage?` (token snapshot). The library handles cwd rewriting when transferring sessions between sandbox and host `[ADR 0012]`.
 
-Subagent transcripts (`Agent`/`Workflow` calls made by the agent) are captured as part of the session JSONL when Claude Code's native capture is enabled `[ADR 0009]`.
+Subagent transcripts (`Agent`/`Workflow` calls made by the agent) are captured to the host (0.9.0) as part of the session JSONL when Claude Code's native capture is enabled `[ADR 0012]`.
 
 `opencode` does **not** support capture (`captureSessions: false`, no `sessionStorage`) because its state lives in a SQLite database, not a discrete filesystem file per session `[ADR 0016]`.
 
