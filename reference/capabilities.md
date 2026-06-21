@@ -151,6 +151,8 @@ The recommended pattern for Docker/Podman: bake git, gh CLI, jq, the Claude CLI,
 
 A file living on the host at `~/.claude/...` (global skills, MCP config, keybindings, CLAUDE.md) is **absent inside a container sandbox** unless it is explicitly `mount`-ed or `copyToWorktree`-ed into the worktree. A project's `.claude/` directory rides along only when it is committed to the repo or worktree — uncommitted project config does not appear inside the container. When writing orchestration scripts that depend on skills or MCP servers, ensure those files are available inside the sandbox via a mount entry.
 
+**Scope — this trap is sandbox-only.** It applies to the isolated/container providers (`docker`, `podman`, `vercel`, `daytona`). Under **`noSandbox()` (host) the agent runs on the host and already sees the host's `~/.claude`**, so global skills/agents/MCP config are present with no copy/mount — the trap does not apply. Only project `.claude/` that is uncommitted is still subject to the branch/worktree visibility rules.
+
 ---
 
 ## 5. Sessions

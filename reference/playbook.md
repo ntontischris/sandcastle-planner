@@ -115,6 +115,8 @@ For each slice in the orchestration, name what the agent needs and the mechanism
 **Critical trap — skills and global config are absent inside container sandboxes:**
 A file at `~/.claude/...` (global skills, MCP config, keybindings, CLAUDE.md) does **not** exist inside a container sandbox unless it is explicitly `mounts`-ed or `copyToWorktree`-ed. A project's `.claude/` directory is present only when committed to the repo. Any orchestration that relies on a skill or MCP server must explicitly deliver those files into the sandbox via a mount entry. Audit this requirement per slice before finalising the orchestration.
 
+**Sandbox-only.** This trap applies to the container/isolated providers (`docker`, `podman`, `vercel`, `daytona`). Under **`noSandbox()` (host) the agent already sees the host's `~/.claude`** — global skills/agents/MCP are present with no copy/mount, so do not over-engineer an access plan for them in host mode. Only uncommitted project `.claude/` still follows the worktree-visibility rules.
+
 ---
 
 ## 8. Fragility awareness

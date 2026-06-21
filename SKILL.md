@@ -28,6 +28,16 @@ The user has (or will paste) a PRD and its issues — typically from the `to-prd
 5. **Design from scratch** the orchestration, reasoning from the reference files (do not default): pick the **primitive** (AFK→`run()`, HITL→`interactive()`, implement→review→`createSandbox()`, handoff→`createWorktree()`), the **sandbox**, the **agent(s)**, the **wave plan** (a distinct branch per concurrent agent — mandatory), the **review/HITL plan**, and the **access plan**.
 6. **Deliver** a clean written recommendation with rationale: chosen primitive + sandbox + agent(s) and why; wave/parallelization plan tied to the real dependency graph; review/HITL plan tied to per-slice risk and acceptance criteria; access plan (what to `copyToWorktree`/`mounts`/`onSandboxReady`/`env`); an explicit list of what the user's **layer-2 program must own** (retry, waves, gates, PR — the library and this skill do not); and any caveats. No code, no commands, no execution.
 
+## Teach as you go (so the user learns the tool, not just gets an answer)
+
+The user wants to understand *why* each choice is made and build their own intuition — not just receive a verdict. So, throughout:
+
+- **State the WHY in plain language for every non-trivial choice**, in one short clause: not "use `noSandbox()`", but "use `noSandbox()` **because** Docker is unavailable here and it runs on the host with full RAM". Lead with the plain reason; jargon second.
+- **Name the rule you're applying** so it becomes learnable and checkable — the heuristic ("parallelism ⇒ distinct branch"), the capability, or the `[ADR NNNN]` behind it. Over time the user starts predicting the call themselves.
+- **Show the tradeoff, not just the pick.** When you choose A over B, say in a few words what B would have cost. A recommendation the user can interrogate teaches more than one they must trust.
+- **Surface the signal that drove a question.** When you grill, say what in the PRD/issues made it genuinely uncertain (an ambiguous `Blocked by`, a money/migration risk) — that teaches what to look for next time.
+- Keep it tight: a clause or a line per decision, woven into the recommendation. This is a teaching aside, not a lecture — never let it bury the actual recommendation.
+
 ## Reference (load on demand)
 
 - `reference/capabilities.md` — what Sandcastle can actually do (primitives, sandboxes, agents, access model, sessions, prompts/output, reliability, templates, and what it does NOT do by design). Read it before recommending a primitive/sandbox/agent.
